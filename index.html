@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohammedia City | Tranquil Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #0f172a; /* Deep Navy Slate */
+            --accent-sage: #94a3b8; /* Muted Blue-Grey */
+            --soft-text: #e2e8f0; /* Off-white for less eye strain */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), 
+                url('https://imgs.search.brave.com/ZJYozwBXCTCk_imcxNhItt_7yBjDQp1tIaGuaEXf5tw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvODQy/ODgwNTAvcGhvdG8vcGxhY2UtbW9oYW1t/ZWQtdi1hbmQtY2l0/eS1za3lsaW5lLWR1/c2suanBnP3M9NjEy/eDYxMiZ3PTAmaz0y/MCZjPUIzS2hSNklt/MTF4UDRZUVdyNkta/UnVrLXJTN0hXVTZH/ci1ZVVl2bS1JcUk9');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            color: var(--soft-text);
+        }
+
+        /* Softened Glassmorphism */
+        .glass {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(148, 163, 184, 0.3);
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        #map { 
+            height: 500px; 
+            width: 100%; 
+            z-index: 10; 
+            border-radius: 1.5rem;
+            filter: grayscale(0.2) contrast(0.9); /* Subdued map colors */
+        }
+
+        /* Remove harsh scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        .text-relax { color: #94a3b8; }
+        .btn-relax {
+            background: #334155;
+            color: #f1f5f9;
+            transition: all 0.2s ease;
+        }
+        .btn-relax:hover { background: #475569; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <!-- Morocco Flag (Subdued Opacity) -->
+                <svg width="24" height="16" viewBox="0 0 900 600" class="rounded-sm opacity-80">
+                    <rect width="900" height="600" fill="#c1272d"/>
+                    <path d="M450 150L485.3 258.5H599.3L507 325.5L542.3 434L450 367L357.7 434L393 325.5L300.7 258.5H414.7L450 150Z" fill="none" stroke="#006233" stroke-width="36"/>
+                </svg>
+                <span class="text-xl font-semibold tracking-wide text-slate-200 uppercase">Mohammedia</span>
+            </div>
+            <div class="hidden md:flex space-x-10 text-sm font-medium text-slate-400">
+                <a href="#map-section" class="hover:text-slate-200 transition">Map</a>
+                <a href="#grid-section" class="hover:text-slate-200 transition">University</a>
+                <a href="#grid-section" class="hover:text-slate-200 transition">Coastal</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="h-screen flex flex-col justify-center items-center text-center px-6">
+        <div class="max-w-3xl">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 text-slate-100 tracking-tight leading-tight">
+                Breathe in the <br>
+                <span class="text-slate-400 italic font-light">Atlantic Breeze</span>
+            </h1>
+            <p class="text-lg text-slate-400 mb-10 leading-relaxed font-light">
+                Welcome to Mohammedia, Morocco. Discover a city where the pace slows down, from the historic Kasbah walls to the quiet student libraries.
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <a href="#map-section" class="btn-relax px-8 py-3 rounded-lg font-medium shadow-lg">
+                    Explore Landmarks
+                </a>
+                <div class="flex items-center justify-center text-sm text-slate-500">
+                    <span>🇲🇦 Kingdom of Morocco</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Map Section -->
+    <section id="map-section" class="max-w-6xl mx-auto px-6 py-20">
+        <div class="mb-8">
+            <h2 class="text-2xl font-semibold text-slate-200">Interactive Discovery</h2>
+            <p class="text-slate-500">A curated map of our city's essential locations.</p>
+        </div>
+        <div class="glass p-2 rounded-[1.8rem]">
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <!-- Content Grid -->
+    <section id="grid-section" class="max-w-6xl mx-auto px-6 pb-32">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Education -->
+            <div class="glass-card p-8 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 text-slate-200 flex items-center">
+                    <span class="mr-2">🎓</span> Academic Hub
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Home to top-tier engineering and science faculties including ENSET and FST, fostering the next generation of Moroccan talent.
+                </p>
+            </div>
+
+            <!-- Coastal -->
+            <div class="glass-card p-8 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 text-slate-200 flex items-center">
+                    <span class="mr-2">🌊</span> The Coastline
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    From the popular Sablettes for surfing to the quiet rocky coves of Monica, our beaches define the city's soul.
+                </p>
+            </div>
+
+            <!-- Connectivity -->
+            <div class="glass-card p-8 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 text-slate-200 flex items-center">
+                    <span class="mr-2">🚉</span> Seamless Travel
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Centrally located between Casablanca and Rabat. The ONCF station provides high-speed connection to the Kingdom's major cities.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="py-12 text-center text-slate-600 border-t border-white/5">
+        <p class="text-sm tracking-widest uppercase">Mohammedia Guide • 2025</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Use CartoDB Dark Matter tiles for eye comfort
+        const map = L.map('map', {
+            scrollWheelZoom: false // Prevents accidental zoom while scrolling the page
+        }).setView([33.7000, -7.3750], 13);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '©OpenStreetMap ©CartoDB'
+        }).addTo(map);
+
+        const locations = [
+            { name: "The Kasbah", coords: [33.7025, -7.3885], info: "Historic Old City" },
+            { name: "Sablettes Beach", coords: [33.7190, -7.3550], info: "Surf & Leisure" },
+            { name: "ENSET / FST", coords: [33.6940, -7.3820], info: "University District" },
+            { name: "Gare ONCF", coords: [33.6885, -7.3910], info: "Main Train Station" },
+            { name: "Park Villes Jumelées", coords: [33.6895, -7.3855], info: "City Center Gardens" },
+            { name: "Monica Beach", coords: [33.7120, -7.3780], info: "Scenic Coast" }
+        ];
+
+        locations.forEach(loc => {
+            // Minimalist popup styling
+            const popup = L.popup({
+                className: 'custom-popup'
+            }).setContent(`<div style="color:#1e293b; font-weight:500;">${loc.name}</div><div style="color:#64748b; font-size:11px;">${loc.info}</div>`);
+
+            L.marker(loc.coords).addTo(map).bindPopup(popup);
+        });
+    </script>
+</body>
+</html>
